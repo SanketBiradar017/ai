@@ -785,6 +785,47 @@ footer{
   display:flex;
 }
 
+.watch-btn{margin-right:8px}
+
+.vmodal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.82);
+  z-index:200;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.vmodal.open{display:flex}
+.vbox{
+  position:relative;
+  width:min(1000px,100%);
+  background:#111;
+  border-radius:20px;
+  padding:46px 16px 16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+}
+.vbox .close{top:8px;right:10px}
+.vtitle{
+  position:absolute;
+  top:14px;
+  left:20px;
+  right:60px;
+  color:#ddd;
+  font-size:14px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.vbox video{
+  display:block;
+  width:100%;
+  max-height:76vh;
+  border-radius:12px;
+  background:#000;
+}
+
 .modal-box{
   width:min(920px,100%);
   max-height:90vh;
@@ -2646,6 +2687,14 @@ body.theme-dark .pf-node-sub{
      MAIN MODAL
 ========================= -->
 
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Project demo video">
+  <div class="vbox">
+    <button class="close" id="vclose" aria-label="Close video">×</button>
+    <div class="vtitle" id="vtitle"></div>
+    <video id="vplayer" controls playsinline preload="none"></video>
+  </div>
+</div>
+
 <div class="modal" id="modal">
 
   <div class="modal-box">
@@ -2724,6 +2773,8 @@ const selfProjects = [
       "Docker"
     ],
 
+    video:"vidios/datapilot-ai-demo.mp4",
+
     full:"DataPilot AI transforms raw datasets into actionable business insights through automated analytics, intelligent investigations and multi-agent AI workflows. Users upload CSV, Excel and other supported datasets; the platform profiles and cleans data (missing values, duplicates, outliers, schema issues), runs exploratory analysis, and lets an autonomous analyst plan investigations, identify patterns, validate findings and produce evidence-backed insights. Specialized LangGraph agents handle planning, analysis, SQL generation, visualization, validation and reporting. Business questions are converted into executable read-only SQL, and an AI data chat answers contextual questions grounded in the dataset. Results appear in interactive charts and KPI dashboards, including a global revenue map with country- and state-level drill-down, plus anomaly detection, business recommendations, saved analysis history and downloadable PDF and Excel reports. The interface is built with React and Vite on a FastAPI backend.",
 
     demonstrates:[
@@ -2750,6 +2801,8 @@ const selfProjects = [
       "Gemini",
       "JavaScript"
     ],
+
+    video:"vidios/automail-ai-demo.mp4",
 
     full:"Users provide recipient information, subject, date and context. Gemini generates a professional email, the user can preview/edit it, and the application sends it through Gmail using secure OAuth 2.0 authentication. Includes FastAPI REST endpoints and frontend/backend communication.",
 
@@ -6185,6 +6238,17 @@ function showProject(p){
 
           <p style="margin-top:12px">
 
+            ${p.video ? `
+            <button
+              class="btn primary watch-btn"
+              type="button"
+              onclick="event.stopPropagation();openVideo(window.currentProject)">
+
+              ▶ Watch demo
+
+            </button>
+            ` : ""}
+
             <button
               class="btn flow-btn"
               type="button"
@@ -6491,6 +6555,27 @@ function showCert(i){
    MODAL CONTROLS
 ========================================================= */
 
+function openVideo(p){
+  $("#vtitle").textContent=p.title;
+  const v=$("#vplayer");
+  v.src=p.video;
+  $("#vmodal").classList.add("open");
+  v.play().catch(()=>{});
+}
+
+function closeVideo(){
+  const v=$("#vplayer");
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+  $("#vmodal").classList.remove("open");
+}
+
+$("#vclose").onclick=closeVideo;
+$("#vmodal").onclick=e=>{
+  if(e.target.id==="vmodal")closeVideo();
+};
+
 $("#close").onclick=()=>{
   $("#modal").classList.remove("open");
 };
@@ -6507,6 +6592,7 @@ document.addEventListener(
   "keydown",
   e=>{
     if(e.key==="Escape"){
+      if($("#vmodal").classList.contains("open")){closeVideo();return;}
       $("#modal").classList.remove("open");
     }
   }
