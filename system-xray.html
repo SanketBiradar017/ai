@@ -718,7 +718,16 @@ a{color:inherit;text-decoration:none}
   box-shadow:0 0 0 2px var(--gold),0 10px 24px rgba(0,0,0,.25);
   background:#222 url("assets/me.png") no-repeat;background-size:200% auto;background-position:52% 19%;
 }
-.ab-id{margin-top:10px}
+.ab-id{margin-top:16px}
+.ab-dl{margin-top:18px;padding-bottom:6px}
+.ab-dl .rs-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.ab-panel h4.sg{margin:12px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.ab-panel p.sg-i{margin:0 0 2px;font-size:13px;opacity:.85}
+.ab-panel p.ab-close{margin-top:14px}
+.ab-panel p strong{font-weight:800}
+/* About Me shows the description only */
+.about .ab-banner,.about .ab-quick,.about .ab-stats,.about .ab-tabs,.about .ab-actions{display:none!important}
+.about .ab-id{margin-top:18px}
 .ab-id h2{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.045em;line-height:1}
 .ab-id p{margin:5px 0 0;color:var(--muted);font-size:13px;font-weight:600}
 .ab-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -1470,7 +1479,6 @@ function buildAbout(){
       <div class="ab-narr" id="aboutNarr" hidden><button class="rs-btn" id="narToggle" type="button">⏸ Pause</button><span id="narStat" role="status" aria-live="polite"></span></div>
       <header class="ab-hero">
         <div class="ab-banner" aria-hidden="true"></div>
-        <div class="ab-avatar" role="img" aria-label="Portrait of Sanket Biradar"></div>
         <div class="ab-id">
           <h2 id="aboutName">${esc(R.name)}</h2>
           <p>${esc(R.role)} · Bangalore, India</p>
@@ -1493,12 +1501,33 @@ function buildAbout(){
         <button role="tab" id="tab-gl" aria-controls="pn-gl" aria-selected="false" data-tab="gl" tabindex="-1">Goals</button>
       </div>
       <div class="ab-panel" id="pn-ov" role="tabpanel" aria-labelledby="tab-ov">
-        <p class="ab-lead">I build AI systems that are designed to be useful, reliable, and production-ready.</p>
-        <p>As an AI Software Engineer, I work across Generative AI, RAG, Agentic AI, LLM applications, multi-agent workflows, and backend engineering. I use technologies such as Python, FastAPI, LangChain, LangGraph, and vector databases to turn ideas into practical systems.</p>
-        <h3>Core expertise</h3>
-        <div class="ab-chips"><i>Generative AI</i><i>LLM Applications</i><i>RAG</i><i>Multi-Agent Systems</i><i>Python</i><i>FastAPI</i></div>
-        <h3>Interests</h3>
-        <p>Solving the engineering problems behind AI — designing structured workflows and APIs, and integrating models, tools, retrieval systems, and asynchronous processing.</p>
+        <h3 class="first">About Me</h3>
+        <p class="ab-lead">I'm an AI Engineer specializing in <strong>Generative AI, LLM applications, and backend engineering</strong>, passionate about building intelligent systems that solve real-world problems.</p>
+        <p>My work focuses on transforming complex AI capabilities into practical, scalable products. I build end-to-end AI applications involving <strong>Retrieval-Augmented Generation (RAG), multi-agent systems, LLM orchestration, intelligent automation, and conversational AI</strong>, combining modern AI frameworks with robust backend architectures.</p>
+        <p>With hands-on experience in <strong>Python, FastAPI, LangChain, LangGraph, vector databases, Redis, PostgreSQL, and Google Cloud Platform</strong>, I enjoy engineering systems that go beyond prototypes — applications designed for reliability, performance, and real-world usage.</p>
+        <p>I believe great AI engineering is not just about integrating an LLM. It's about designing the right architecture, building reliable workflows, optimizing performance, and delivering products that create measurable value.</p>
+        <h3>Technical Skills</h3>
+        <h4 class="sg">Programming Languages</h4>
+        <p class="sg-i">Python, SQL</p>
+        <h4 class="sg">Generative AI &amp; LLM Engineering</h4>
+        <p class="sg-i">Generative AI, Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), Prompt Engineering, LLM Orchestration, Embeddings, Semantic Search, Hybrid Search, Vector Search</p>
+        <h4 class="sg">AI Frameworks &amp; Libraries</h4>
+        <p class="sg-i">LangChain, LangGraph, LlamaIndex, Pandas, NumPy</p>
+        <h4 class="sg">Agentic AI &amp; Automation</h4>
+        <p class="sg-i">Multi-Agent Systems, Agent Orchestration, Agent Routing, Tool Calling, Workflow Automation</p>
+        <h4 class="sg">Backend Development</h4>
+        <p class="sg-i">FastAPI, REST APIs, Asynchronous APIs, Microservices, WebSockets, Server-Sent Events (SSE)</p>
+        <h4 class="sg">Databases &amp; Storage</h4>
+        <p class="sg-i">PostgreSQL, MySQL, Vector Databases, Redis, Database Optimization</p>
+        <h4 class="sg">Performance &amp; Distributed Systems</h4>
+        <p class="sg-i">Redis Caching, Celery, Background Jobs, Asynchronous Processing, Queue-Based Workflows</p>
+        <h4 class="sg">Cloud &amp; Deployment</h4>
+        <p class="sg-i">Google Cloud Platform (GCP), Application Deployment, Production Backend Systems</p>
+        <h4 class="sg">Developer Tools</h4>
+        <p class="sg-i">Git, GitHub, VS Code, PyCharm</p>
+        <p class="ab-close">I focus on building AI solutions that are reliable, scalable, maintainable, and genuinely useful.</p>
+        <p class="ab-close"><strong>Build intelligent systems. Engineer scalable products. Turn ideas into production-ready AI solutions.</strong></p>
+        <div class="ab-dl"><a class="rs-btn gold" href="assets/Sanket%20Biradar%20Resume.pdf" download="Sanket Biradar Resume.pdf">⬇ Download Resume</a></div>
       </div>
       <div class="ab-panel" id="pn-sk" role="tabpanel" aria-labelledby="tab-sk" hidden>${sk}</div>
       <div class="ab-panel" id="pn-jr" role="tabpanel" aria-labelledby="tab-jr" hidden><ul class="tl">${tl}${ed}</ul></div>
@@ -1525,11 +1554,15 @@ function buildAbout(){
   if(SS&&window.SpeechSynthesisUtterance){
     btn.hidden=false;
     let on=false,paused=false,units=[],idx=0,gen=0,saved=new Map(),voice=null;
+    let deep=.8;
     const pickVoice=()=>{
       const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
-      const male=/(google uk english male|microsoft (guy|ryan|davis|christopher|eric|brian|andrew|william|mark|david|george|james)|\b(daniel|alex|fred|aaron|arthur|oliver|rishi|thomas|gordon)\b|\bmale\b)/i;
-      const rank=v=>(male.test(v.name)?0:4)+(/online|natural|neural/i.test(v.name)?-1:0)+(/^en-(gb|us|au|in|ie|za)/i.test(v.lang)?0:1)+(v.localService?0:.5);
+      const male=/(google uk english male|microsoft (guy|ryan|davis|christopher|eric|brian|andrew|william|mark|david|george|james|ryan|thomas|liam|connor|mitchell|prabhat)|\b(daniel|alex|fred|aaron|arthur|oliver|rishi|thomas|gordon|ralph|bruce|junior|lee|evan|nathan|reed|eddy|rocko|grandpa|ravi|hemant|prabhat)\b|\bmale\b)/i;
+      const female=/(female|zira|hazel|susan|aria|jenny|sonia|libby|maisie|michelle|ana|emma|amy|ava|karen|moira|tessa|victoria|fiona|samantha|allison|kate|serena|nicky|joanna|kendra|kimberly|salli|ivy|heera|veena|linda|catherine|jessa|sara|nora|zoe|siri|google (us|uk) english(?! male)|\bgoogle us english\b)/i;
+      const rank=v=>(male.test(v.name)&&!/female/i.test(v.name)?0:female.test(v.name)?10:5)+(/online|natural|neural/i.test(v.name)?-1:0)+(/^en-(gb|us|au|in|ie|za)/i.test(v.lang)?0:1)+(v.localService?0:.5);
       voice=vs.slice().sort((a,b)=>rank(a)-rank(b))[0];
+      /* no male-named voice on this device: take the least feminine one and drop the pitch so it reads deep */
+      deep=male.test(voice.name)&&!/female/i.test(voice.name)?.8:.5;
     };
     pickVoice();SS.addEventListener&&SS.addEventListener("voiceschanged",pickVoice);
     const setUI=msg=>{btn.setAttribute("aria-pressed",String(on));btn.setAttribute("aria-label",on?"Narration on. Turn off":"Narration off. Turn on to hear this section read aloud");
@@ -1540,7 +1573,10 @@ function buildAbout(){
       unwrap();const act=tabs.find(t=>t.getAttribute("aria-selected")==="true"),panel=$("pn-"+act.dataset.tab);
       panel.querySelectorAll("p,h3,h4,.ab-chips,.sk-row").forEach(n=>{
         if(n.closest(".ab-chips")&&!n.classList.contains("ab-chips"))return;
-        if(!n.classList.contains("ab-chips")&&!n.classList.contains("sk-row")&&n.children.length===0){
+        if(!n.classList.contains("ab-chips")&&!n.classList.contains("sk-row")&&n.children.length>0&&n.tagName==="P"){
+          /* paragraph with bold phrases: highlight it as one block, read it sentence by sentence */
+          n.classList.add("nar-s");split(n.textContent.trim()).forEach(sn=>{if(sn.trim())units.push({node:n,text:sn.trim(),keep:true})});
+        }else if(!n.classList.contains("ab-chips")&&!n.classList.contains("sk-row")&&n.children.length===0){
           const txt=n.textContent;if(!txt.trim())return;saved.set(n,n.innerHTML);n.textContent="";
           split(txt).forEach(sn=>{if(!sn.trim())return;const sp=document.createElement("span");sp.className="nar-s";sp.textContent=sn;n.appendChild(sp);units.push({node:sp,text:sn.trim()})});
         }else if(n.classList.contains("ab-chips")){
@@ -1557,7 +1593,7 @@ function buildAbout(){
       try{u.node.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})}catch(e){}
       const ut=new SpeechSynthesisUtterance(u.text);
       if(voice){ut.voice=voice;ut.lang=voice.lang}else ut.lang="en-GB";
-      ut.rate=.94;ut.pitch=.82;ut.volume=1;
+      ut.rate=.94;ut.pitch=deep;ut.volume=1;
       ut.onend=()=>{if(my!==gen||!on||paused)return;idx++;setTimeout(()=>{if(my===gen&&on&&!paused)speak()},u.text.length>60?260:160)};
       ut.onerror=e=>{if(my!==gen)return;if(e.error==="not-allowed"||e.error==="audio-busy"){on=false;gen++;unwrap();setUI("");btn.setAttribute("aria-pressed","false");strip.hidden=false;stat.textContent="Audio blocked by browser — tap the speaker again"}else if(e.error!=="interrupted"&&e.error!=="canceled"){idx++;speak()}};
       SS.speak(ut);
