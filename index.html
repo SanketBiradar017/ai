@@ -818,6 +818,14 @@ footer{
   overflow:hidden;
   text-overflow:ellipsis;
 }
+.vwrap{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.vwrap:fullscreen{display:flex;flex-direction:column;border-radius:0}
+.vwrap:fullscreen video{max-height:none;height:100%;flex:1;min-height:0;object-fit:contain}
+.vctl{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#161616;color:#ddd;font-size:12px}
+.vctl button{border:0;background:none;color:#eee;cursor:pointer;font-size:15px;line-height:1;padding:4px 6px;border-radius:6px}
+.vctl button:hover{background:#2a2a2a}
+.vctl input[type=range]{flex:1;accent-color:#c9ab5b;cursor:pointer}
+.vctl span{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .vbox video{
   display:block;
   width:100%;
@@ -2691,7 +2699,17 @@ body.theme-dark .pf-node-sub{
   <div class="vbox">
     <button class="close" id="vclose" aria-label="Close video">×</button>
     <div class="vtitle" id="vtitle"></div>
-    <video id="vplayer" controls controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback playsinline preload="none" oncontextmenu="return false"></video>
+    <div class="vwrap" id="vwrap">
+      <video id="vplayer" playsinline preload="none" disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback" oncontextmenu="return false" ondragstart="return false"></video>
+      <div class="vctl">
+        <button type="button" id="vpp" aria-label="Play or pause">❚❚</button>
+        <span id="vtime">0:00</span>
+        <input type="range" id="vseek" min="0" max="1000" value="0" aria-label="Seek">
+        <span id="vdur">0:00</span>
+        <button type="button" id="vmute" aria-label="Mute or unmute">🔊</button>
+        <button type="button" id="vfs" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -6574,6 +6592,22 @@ function openVideo(p){
   $("#vmodal").classList.add("open");
   v.play().catch(()=>{});
 }
+
+(function(){
+  const v=$("#vplayer"),pp=$("#vpp"),sk=$("#vseek"),tm=$("#vtime"),du=$("#vdur"),mu=$("#vmute"),fs=$("#vfs"),wr=$("#vwrap");
+  const f=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")};
+  const sync=()=>{pp.textContent=v.paused?"▶":"❚❚";mu.textContent=v.muted||v.volume===0?"🔇":"🔊"};
+  pp.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+  v.onclick=pp.onclick;
+  v.addEventListener("play",sync);v.addEventListener("pause",sync);v.addEventListener("volumechange",sync);
+  v.addEventListener("loadedmetadata",()=>{du.textContent=f(v.duration)});
+  v.addEventListener("timeupdate",()=>{tm.textContent=f(v.currentTime);if(v.duration&&!sk.dataset.drag)sk.value=v.currentTime/v.duration*1000});
+  sk.addEventListener("input",()=>{sk.dataset.drag="1";if(v.duration)tm.textContent=f(sk.value/1000*v.duration)});
+  sk.addEventListener("change",()=>{if(v.duration)v.currentTime=sk.value/1000*v.duration;delete sk.dataset.drag});
+  mu.onclick=()=>{v.muted=!v.muted};
+  fs.onclick=()=>{document.fullscreenElement?document.exitFullscreen():(wr.requestFullscreen&&wr.requestFullscreen())};
+  document.addEventListener("keydown",e=>{if(e.key===" "&&$("#vmodal").classList.contains("open")&&e.target.tagName!=="INPUT"){e.preventDefault();pp.onclick()}});
+})();
 
 function closeVideo(){
   const v=$("#vplayer");
