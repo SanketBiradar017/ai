@@ -1625,8 +1625,8 @@ function buildAbout(){
     /* switching tab while narrating: read the newly shown section */
     let tabT=0;new MutationObserver(()=>{if(!on)return;clearTimeout(tabT);tabT=setTimeout(()=>{if(on)start()},0)}).observe(el.querySelector(".ab-tabs"),{attributes:true,attributeFilter:["aria-selected"],subtree:true});
     /* closing / reopening About Me, leaving the page: always silent and OFF */
-    let wasOpen=false;
-    new MutationObserver(()=>{const o=el.classList.contains("open");if(o!==wasOpen){wasOpen=o;off()}}).observe(el,{attributes:true,attributeFilter:["class"]});
+    let wasOpen=false,autoT=0;/* narration is ON by default each time About Me opens (the click that opens it allows audio); the speaker switches it off */
+    new MutationObserver(()=>{const o=el.classList.contains("open");if(o!==wasOpen){wasOpen=o;off();clearTimeout(autoT);if(o)autoT=setTimeout(()=>{if(el.classList.contains("open")&&!on)start()},900)}}).observe(el,{attributes:true,attributeFilter:["class"]});
     addEventListener("pagehide",off);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)off()});
   }
