@@ -697,6 +697,18 @@ a{color:inherit;text-decoration:none}
 }
 
 .ab-body{padding-top:0}
+.nar-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px}
+.nar-btn[hidden]{display:none}
+.nar-btn .nar-on{display:none}
+.nar-btn[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 28%,var(--surface));border-color:var(--gold)}
+.nar-btn[aria-pressed=true] .nar-on{display:inline}
+.nar-btn[aria-pressed=true] .nar-off{display:none}
+.ab-narr{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -26px;padding:8px 26px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ab-narr[hidden]{display:none}
+.ab-narr .rs-btn{padding:5px 12px;font-size:11.5px}
+.ab-narr span{font:500 10px "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nar-s{border-radius:4px;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nar-s.on{background:color-mix(in srgb,var(--gold) 34%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 34%,transparent)}
 .ab-hero{position:relative;margin:0 -26px;padding:0 26px 4px}
 .ab-banner{height:92px;margin:0 -26px;background:
   radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--gold) 55%,transparent),transparent 60%),
@@ -704,7 +716,7 @@ a{color:inherit;text-decoration:none}
 .ab-avatar{
   --s:92px;width:var(--s);height:var(--s);border-radius:50%;margin:-46px 0 0;border:4px solid var(--surface);
   box-shadow:0 0 0 2px var(--gold),0 10px 24px rgba(0,0,0,.25);
-  background:#222 url("assets/sanket-seated-original.png") no-repeat;background-size:438px auto;background-position:-203px -52px;
+  background:#222 url("assets/me.png") no-repeat;background-size:200% auto;background-position:52% 19%;
 }
 .ab-id{margin-top:10px}
 .ab-id h2{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.045em;line-height:1}
@@ -1453,8 +1465,9 @@ function buildAbout(){
   const sk=R.skills.map(([k,v])=>`<div class="sk-row"><b>${esc(k)}</b><span>${v.map(x=>`<i>${esc(x)}</i>`).join("")}</span></div>`).join("");
   el.innerHTML=`
     <div class="rs-bar"><div class="rs-grip" id="aboutGrip"></div><small>Profile</small>
-      <div class="rs-actions"><button class="rs-btn rs-min" id="aboutMin" type="button" aria-label="Minimise About Me" aria-expanded="true">⌄</button><button class="rs-btn" id="aboutClose" type="button" aria-label="Close About Me">Close ✕</button></div></div>
+      <div class="rs-actions"><button class="rs-btn nar-btn" id="aboutSpeak" type="button" aria-pressed="false" aria-label="Narration off. Turn on to hear this section read aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="nar-on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="nar-off"><path d="m16 9 6 6M22 9l-6 6"/></g></svg></button><button class="rs-btn rs-min" id="aboutMin" type="button" aria-label="Minimise About Me" aria-expanded="true">⌄</button><button class="rs-btn" id="aboutClose" type="button" aria-label="Close About Me">Close ✕</button></div></div>
     <div class="rs-body ab-body" id="aboutBody">
+      <div class="ab-narr" id="aboutNarr" hidden><button class="rs-btn" id="narToggle" type="button">⏸ Pause</button><span id="narStat" role="status" aria-live="polite"></span></div>
       <header class="ab-hero">
         <div class="ab-banner" aria-hidden="true"></div>
         <div class="ab-avatar" role="img" aria-label="Portrait of Sanket Biradar"></div>
@@ -1469,7 +1482,7 @@ function buildAbout(){
         </div>
       </header>
       <div class="ab-stats">
-        <div><b><span data-count="1.7" data-dec="1" data-suf="+">1.7+</span></b><span>Years of experience</span></div>
+        <div><b><span data-count="1.1" data-dec="2" data-suf="+">1.10+</span></b><span>Years of experience</span></div>
         <div><b><span data-count="${CERTS.length}">${CERTS.length}</span></b><span>Certifications</span></div>
         <div><b><span data-count="12">12</span></b><span>Portfolio projects</span></div>
       </div>
@@ -1506,6 +1519,65 @@ function buildAbout(){
   tabs.forEach((t,i)=>{t.addEventListener("click",()=>show(t.dataset.tab));
     t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];show(n.dataset.tab);n.focus();e.preventDefault()}})});
   window.aboutReset=()=>show("ov");
+
+  /* ---------- About Me read-aloud (Web Speech API). OFF by default; only a click on the speaker starts it. ---------- */
+  const SS=window.speechSynthesis,btn=$("aboutSpeak"),strip=$("aboutNarr"),tog=$("narToggle"),stat=$("narStat"),body=$("aboutBody");
+  if(SS&&window.SpeechSynthesisUtterance){
+    btn.hidden=false;
+    let on=false,paused=false,units=[],idx=0,gen=0,saved=new Map(),voice=null;
+    const pickVoice=()=>{
+      const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+      const male=/(google uk english male|microsoft (guy|ryan|davis|christopher|eric|brian|andrew|william|mark|david|george|james)|\b(daniel|alex|fred|aaron|arthur|oliver|rishi|thomas|gordon)\b|\bmale\b)/i;
+      const rank=v=>(male.test(v.name)?0:4)+(/online|natural|neural/i.test(v.name)?-1:0)+(/^en-(gb|us|au|in|ie|za)/i.test(v.lang)?0:1)+(v.localService?0:.5);
+      voice=vs.slice().sort((a,b)=>rank(a)-rank(b))[0];
+    };
+    pickVoice();SS.addEventListener&&SS.addEventListener("voiceschanged",pickVoice);
+    const setUI=msg=>{btn.setAttribute("aria-pressed",String(on));btn.setAttribute("aria-label",on?"Narration on. Turn off":"Narration off. Turn on to hear this section read aloud");
+      strip.hidden=!on;tog.textContent=paused?"▶ Resume":"⏸ Pause";stat.textContent=msg||(on?(paused?"Paused":"Reading"):"")};
+    const unwrap=()=>{saved.forEach((h,e)=>{e.innerHTML=h});saved.clear();el.querySelectorAll(".nar-s").forEach(n=>n.classList.remove("on","nar-s"));units=[]};
+    const split=t=>t.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[t];
+    const build=()=>{
+      unwrap();const act=tabs.find(t=>t.getAttribute("aria-selected")==="true"),panel=$("pn-"+act.dataset.tab);
+      panel.querySelectorAll("p,h3,h4,.ab-chips,.sk-row").forEach(n=>{
+        if(n.closest(".ab-chips")&&!n.classList.contains("ab-chips"))return;
+        if(!n.classList.contains("ab-chips")&&!n.classList.contains("sk-row")&&n.children.length===0){
+          const txt=n.textContent;if(!txt.trim())return;saved.set(n,n.innerHTML);n.textContent="";
+          split(txt).forEach(sn=>{if(!sn.trim())return;const sp=document.createElement("span");sp.className="nar-s";sp.textContent=sn;n.appendChild(sp);units.push({node:sp,text:sn.trim()})});
+        }else if(n.classList.contains("ab-chips")){
+          const items=[...n.children].map(c=>c.textContent.trim());if(items.length){n.classList.add("nar-s");units.push({node:n,text:items.join(", ")+".",keep:true})}
+        }else if(n.classList.contains("sk-row")){
+          const b=n.querySelector("b"),it=[...n.querySelectorAll("i")].map(c=>c.textContent.trim());n.classList.add("nar-s");units.push({node:n,text:(b?b.textContent.trim()+": ":"")+it.join(", ")+".",keep:true})}
+      });
+    };
+    const clearHi=()=>el.querySelectorAll(".nar-s.on").forEach(n=>n.classList.remove("on"));
+    const speak=()=>{
+      if(!on||paused)return;
+      if(idx>=units.length){clearHi();on=false;paused=false;gen++;unwrap();setUI("Finished");btn.setAttribute("aria-pressed","false");setTimeout(()=>{if(!on)stat.textContent=""},1800);return}
+      const my=++gen,u=units[idx];clearHi();u.node.classList.add("on");
+      try{u.node.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})}catch(e){}
+      const ut=new SpeechSynthesisUtterance(u.text);
+      if(voice){ut.voice=voice;ut.lang=voice.lang}else ut.lang="en-GB";
+      ut.rate=.94;ut.pitch=.82;ut.volume=1;
+      ut.onend=()=>{if(my!==gen||!on||paused)return;idx++;setTimeout(()=>{if(my===gen&&on&&!paused)speak()},u.text.length>60?260:160)};
+      ut.onerror=e=>{if(my!==gen)return;if(e.error==="not-allowed"||e.error==="audio-busy"){on=false;gen++;unwrap();setUI("");btn.setAttribute("aria-pressed","false");strip.hidden=false;stat.textContent="Audio blocked by browser — tap the speaker again"}else if(e.error!=="interrupted"&&e.error!=="canceled"){idx++;speak()}};
+      SS.speak(ut);
+    };
+    const start=()=>{SS.cancel();gen++;on=true;paused=false;idx=0;build();setUI();if(!units.length){on=false;setUI();return}speak()};
+    const off=()=>{gen++;SS.cancel();on=false;paused=false;idx=0;unwrap();setUI()};
+    window.aboutNarrOff=off;
+    btn.addEventListener("click",()=>{on?off():start()});
+    tog.addEventListener("click",()=>{
+      if(!on)return;
+      if(paused){paused=false;setUI();speak()}else{paused=true;gen++;SS.cancel();setUI()}
+    });
+    /* switching tab while narrating: read the newly shown section */
+    let tabT=0;new MutationObserver(()=>{if(!on)return;clearTimeout(tabT);tabT=setTimeout(()=>{if(on)start()},0)}).observe(el.querySelector(".ab-tabs"),{attributes:true,attributeFilter:["aria-selected"],subtree:true});
+    /* closing / reopening About Me, leaving the page: always silent and OFF */
+    let wasOpen=false;
+    new MutationObserver(()=>{const o=el.classList.contains("open");if(o!==wasOpen){wasOpen=o;off()}}).observe(el,{attributes:true,attributeFilter:["class"]});
+    addEventListener("pagehide",off);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)off()});
+  }
 }
 function aboutAnimate(){
   const el=$("aboutCard");if(window.aboutReset)window.aboutReset();
