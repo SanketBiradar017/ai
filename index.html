@@ -2691,7 +2691,7 @@ body.theme-dark .pf-node-sub{
   <div class="vbox">
     <button class="close" id="vclose" aria-label="Close video">×</button>
     <div class="vtitle" id="vtitle"></div>
-    <video id="vplayer" controls playsinline preload="none"></video>
+    <video id="vplayer" controls controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback playsinline preload="none" oncontextmenu="return false"></video>
   </div>
 </div>
 
