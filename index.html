@@ -2745,6 +2745,8 @@ const selfProjects = [
       "Gemini"
     ],
 
+    video:"vidios/sourcevault-ai-demo.mp4",
+
     full:"SourceVault AI allows users to build a private knowledge base from multiple web URLs and uploaded documents. Content is extracted, cleaned, chunked and enriched with metadata before being indexed using ChromaDB vector search and BM25 keyword search. Hybrid retrieval is followed by reranking and evidence validation. Gemini generates answers only when sufficient source evidence is available; otherwise the system produces a grounded refusal. The application also supports source-grounded summaries, conversations and document comparison.",
 
     demonstrates:[
@@ -3199,6 +3201,16 @@ function renderProjects(){
 
           </button>
 
+          ${p.video ? `
+          <button
+            class="project-action"
+            type="button"
+            onclick="openVideo(selfProjects[${i}])">
+
+            ▶ Watch
+
+          </button>
+          ` : ""}
 
         </div>
 
