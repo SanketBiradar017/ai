@@ -1554,7 +1554,9 @@ function buildAbout(){
   if(SS&&window.SpeechSynthesisUtterance){
     btn.hidden=false;
     let on=false,paused=false,units=[],idx=0,gen=0,saved=new Map(),voice=null;
-    let deep=.8;
+    const NARR={"About Me": "n00.mp3", "I'm an AI Engineer specializing in Generative AI, LLM applications, and backend engineering, passionate about building intelligent systems that solve real-world problems.": "n01.mp3", "My work focuses on transforming complex AI capabilities into practical, scalable products.": "n02.mp3", "I build end-to-end AI applications involving Retrieval-Augmented Generation (RAG), multi-agent systems, LLM orchestration, intelligent automation, and conversational AI, combining modern AI frameworks with robust backend architectures.": "n03.mp3", "With hands-on experience in Python, FastAPI, LangChain, LangGraph, vector databases, Redis, PostgreSQL, and Google Cloud Platform, I enjoy engineering systems that go beyond prototypes — applications designed for reliability, performance, and real-world usage.": "n04.mp3", "I believe great AI engineering is not just about integrating an LLM.": "n05.mp3", "It's about designing the right architecture, building reliable workflows, optimizing performance, and delivering products that create measurable value.": "n06.mp3", "Technical Skills": "n07.mp3", "Programming Languages": "n08.mp3", "Python, SQL": "n09.mp3", "Generative AI & LLM Engineering": "n10.mp3", "Generative AI, Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), Prompt Engineering, LLM Orchestration, Embeddings, Semantic Search, Hybrid Search, Vector Search": "n11.mp3", "AI Frameworks & Libraries": "n12.mp3", "LangChain, LangGraph, LlamaIndex, Pandas, NumPy": "n13.mp3", "Agentic AI & Automation": "n14.mp3", "Multi-Agent Systems, Agent Orchestration, Agent Routing, Tool Calling, Workflow Automation": "n15.mp3", "Backend Development": "n16.mp3", "FastAPI, REST APIs, Asynchronous APIs, Microservices, WebSockets, Server-Sent Events (SSE)": "n17.mp3", "Databases & Storage": "n18.mp3", "PostgreSQL, MySQL, Vector Databases, Redis, Database Optimization": "n19.mp3", "Performance & Distributed Systems": "n20.mp3", "Redis Caching, Celery, Background Jobs, Asynchronous Processing, Queue-Based Workflows": "n21.mp3", "Cloud & Deployment": "n22.mp3", "Google Cloud Platform (GCP), Application Deployment, Production Backend Systems": "n23.mp3", "Developer Tools": "n24.mp3", "Git, GitHub, VS Code, PyCharm": "n25.mp3", "I focus on building AI solutions that are reliable, scalable, maintainable, and genuinely useful.": "n26.mp3", "Build intelligent systems.": "n27.mp3", "Engineer scalable products.": "n28.mp3", "Turn ideas into production-ready AI solutions.": "n29.mp3"};
+    let deep=.8,curA=null;
+    const halt=()=>{SS.cancel();if(curA){curA.onended=curA.onerror=null;try{curA.pause()}catch(e){}curA=null}};
     const pickVoice=()=>{
       const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
       const male=/(google uk english male|microsoft (guy|ryan|davis|christopher|eric|brian|andrew|william|mark|david|george|james|ryan|thomas|liam|connor|mitchell|prabhat)|\b(daniel|alex|fred|aaron|arthur|oliver|rishi|thomas|gordon|ralph|bruce|junior|lee|evan|nathan|reed|eddy|rocko|grandpa|ravi|hemant|prabhat)\b|\bmale\b)/i;
@@ -1591,20 +1593,34 @@ function buildAbout(){
       if(idx>=units.length){clearHi();on=false;paused=false;gen++;unwrap();setUI("Finished");btn.setAttribute("aria-pressed","false");setTimeout(()=>{if(!on)stat.textContent=""},1800);return}
       const my=++gen,u=units[idx];clearHi();u.node.classList.add("on");
       try{u.node.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})}catch(e){}
+      const next=()=>{if(my!==gen||!on||paused)return;idx++;setTimeout(()=>{if(my===gen&&on&&!paused)speak()},u.text.length>60?260:160)};
+      const clip=NARR[u.text];
+      if(clip){
+        /* recorded male voice (deep, studio-quality neural narration); browser speech is only the fallback */
+        const au=new Audio("assets/narration/"+clip);au.preload="auto";curA=au;
+        const fb=()=>{if(my!==gen)return;curA=null;browserSpeak()};
+        au.onended=()=>{curA=null;next()};au.onerror=fb;
+        const pr=au.play();if(pr&&pr.catch)pr.catch(e=>{if(my!==gen)return;if(e&&e.name==="NotAllowedError"){on=false;gen++;unwrap();setUI("");btn.setAttribute("aria-pressed","false");strip.hidden=false;stat.textContent="Audio blocked by browser — tap the speaker again"}else fb()});
+        const nx=units[idx+1],nc=nx&&NARR[nx.text];if(nc){const pre=new Audio("assets/narration/"+nc);pre.preload="auto"}
+        return;
+      }
+      browserSpeak();
+      function browserSpeak(){
       const ut=new SpeechSynthesisUtterance(u.text);
       if(voice){ut.voice=voice;ut.lang=voice.lang}else ut.lang="en-GB";
       ut.rate=.94;ut.pitch=deep;ut.volume=1;
-      ut.onend=()=>{if(my!==gen||!on||paused)return;idx++;setTimeout(()=>{if(my===gen&&on&&!paused)speak()},u.text.length>60?260:160)};
+      ut.onend=next;
       ut.onerror=e=>{if(my!==gen)return;if(e.error==="not-allowed"||e.error==="audio-busy"){on=false;gen++;unwrap();setUI("");btn.setAttribute("aria-pressed","false");strip.hidden=false;stat.textContent="Audio blocked by browser — tap the speaker again"}else if(e.error!=="interrupted"&&e.error!=="canceled"){idx++;speak()}};
       SS.speak(ut);
+      }
     };
-    const start=()=>{SS.cancel();gen++;on=true;paused=false;idx=0;build();setUI();if(!units.length){on=false;setUI();return}speak()};
-    const off=()=>{gen++;SS.cancel();on=false;paused=false;idx=0;unwrap();setUI()};
+    const start=()=>{halt();gen++;on=true;paused=false;idx=0;build();setUI();if(!units.length){on=false;setUI();return}speak()};
+    const off=()=>{gen++;halt();on=false;paused=false;idx=0;unwrap();setUI()};
     window.aboutNarrOff=off;
     btn.addEventListener("click",()=>{on?off():start()});
     tog.addEventListener("click",()=>{
       if(!on)return;
-      if(paused){paused=false;setUI();speak()}else{paused=true;gen++;SS.cancel();setUI()}
+      if(paused){paused=false;setUI();speak()}else{paused=true;gen++;halt();setUI()}
     });
     /* switching tab while narrating: read the newly shown section */
     let tabT=0;new MutationObserver(()=>{if(!on)return;clearTimeout(tabT);tabT=setTimeout(()=>{if(on)start()},0)}).observe(el.querySelector(".ab-tabs"),{attributes:true,attributeFilter:["aria-selected"],subtree:true});
